@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Data and artifacts
+/data/raw/*.csv
+/data/processed/*.csv
+/models/*.joblib
+/outputs/*.json

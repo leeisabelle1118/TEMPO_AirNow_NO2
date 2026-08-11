@@ -1,0 +1,29 @@
+
+======================================================================
+Sequential backbone training: gnn_transformer → gnn_mamba
+  dataset_csv : /mnt/data3/isybelle1118/TEMPO_AirNow_NO2/data/processed/modeling_dataframe.csv
+  max_iter    : 500
+  patience    : 15
+  plot_prefix : '3_'
+======================================================================
+
+
+──────────────────────────────────────────────────────────────────────
+  [1/2]  GNN_TRANSFORMER
+──────────────────────────────────────────────────────────────────────
+
+Training gnn_transformer  trial=None  max_iter=500  patience=15
+
+Traceback (most recent call last):
+  File "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/scripts/train.py", line 243, in <module>
+    main()
+  File "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/scripts/train.py", line 209, in main
+    run_sequential(
+  File "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/scripts/train.py", line 115, in run_sequential
+    _train_and_evaluate(
+  File "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/scripts/train.py", line 52, in _train_and_evaluate
+    artifacts = train_model_from_csv(
+                ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/src/tempo_airnow_no2/training.py", line 332, in train_model_from_csv
+    raise ValueError(
+ValueError: Dataset CSV is missing required ACTIVE_PREDICTORS columns: ['blh', 'u10', 'v10', 'solar_zenith_angle', 'traffic_proximity_index']

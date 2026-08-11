@@ -1,0 +1,62 @@
+[
+  {
+    "feature": "hour_of_day",
+    "importance_delta_rmse": 0.4815182311468762
+  },
+  {
+    "feature": "latitude",
+    "importance_delta_rmse": 0.4785225582067872
+  },
+  {
+    "feature": "tempo_no2",
+    "importance_delta_rmse": 0.30049104633735746
+  },
+  {
+    "feature": "longitude",
+    "importance_delta_rmse": 0.24320996708095882
+  },
+  {
+    "feature": "tempo_no2_roll_mean_3",
+    "importance_delta_rmse": 0.23716564631699857
+  },
+  {
+    "feature": "tempo_no2_lag_1",
+    "importance_delta_rmse": 0.1693409239118223
+  },
+  {
+    "feature": "is_weekend",
+    "importance_delta_rmse": 0.05243281763161658
+  },
+  {
+    "feature": "tempo_no2_lag_3",
+    "importance_delta_rmse": 0.018920105459466006
+  },
+  {
+    "feature": "day_of_week",
+    "importance_delta_rmse": 0.017006682195446564
+  },
+  {
+    "feature": "tempo_no2_roll_std_3",
+    "importance_delta_rmse": 0.01650531867658689
+  },
+  {
+    "feature": "tempo_no2_delta_prev",
+    "importance_delta_rmse": 0.011826660043672988
+  },
+  {
+    "feature": "doy_sin",
+    "importance_delta_rmse": 0.0045412294308929905
+  },
+  {
+    "feature": "month",
+    "importance_delta_rmse": 0.0
+  },
+  {
+    "feature": "season",
+    "importance_delta_rmse": 0.0
+  },
+  {
+    "feature": "doy_cos",
+    "importance_delta_rmse": -0.0010409984460375554
+  }
+]

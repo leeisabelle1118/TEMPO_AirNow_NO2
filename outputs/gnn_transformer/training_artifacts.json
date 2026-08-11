@@ -1,0 +1,121 @@
+{
+  "model_family": "gnn_transformer",
+  "trial_num": null,
+  "target_column": "airnow_no2",
+  "timestamp_column": "timestamp",
+  "feature_schema": [
+    "tempo_no2",
+    "tempo_no2_lag_1",
+    "tempo_no2_lag_3",
+    "tempo_no2_roll_mean_3",
+    "tempo_no2_roll_std_3",
+    "tempo_no2_delta_prev",
+    "latitude",
+    "longitude",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "season",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "feature_columns": [
+    "tempo_no2",
+    "tempo_no2_lag_1",
+    "tempo_no2_lag_3",
+    "tempo_no2_roll_mean_3",
+    "tempo_no2_roll_std_3",
+    "tempo_no2_delta_prev",
+    "latitude",
+    "longitude",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "season",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "num_features": 15,
+  "row_counts": {
+    "train": 395894,
+    "validation": 61328,
+    "test": 153046
+  },
+  "date_windows": {
+    "train": {
+      "start": "2023-07-01",
+      "end": "2024-05-31"
+    },
+    "validation": {
+      "start": "2024-06-01",
+      "end": "2024-06-30"
+    },
+    "test": {
+      "start": "2024-07-01",
+      "end": "2024-09-30"
+    }
+  },
+  "loss_type": "mse",
+  "max_iter": 500,
+  "patience": 15,
+  "best_iteration": 2,
+  "epochs_completed": 17,
+  "training": {
+    "best_iteration": 2,
+    "epochs_completed": 17,
+    "stopped_early": true,
+    "train_loss_history": [
+      5.523218805238016,
+      5.399392663340911,
+      5.337427628411657,
+      5.27701060241928,
+      5.223921666272031,
+      5.185505138430382,
+      5.144615510551567,
+      5.11429233546812,
+      5.086097665253678,
+      5.056428486666587,
+      5.037378860234682,
+      5.022864413432325,
+      5.008411058241946,
+      4.990604717955351,
+      4.977857431705659,
+      4.967532383527967,
+      4.956518588057661
+    ],
+    "val_loss_history": [
+      4.482059719411443,
+      4.412382421774306,
+      4.42276612826052,
+      4.4239109766735165,
+      4.450935568309503,
+      4.4699504083958175,
+      4.486771915100623,
+      4.5059322042274355,
+      4.528757863193438,
+      4.496349051762216,
+      4.506036718179481,
+      4.520306226343726,
+      4.537211974936365,
+      4.52854184414015,
+      4.526606281280674,
+      4.541701517294994,
+      4.567809395559432
+    ]
+  },
+  "metrics": {
+    "validation": {
+      "rmse": 4.412382421774306,
+      "mae": 2.6878897983498162,
+      "r2": 0.3673855749947833
+    },
+    "test": {
+      "rmse": 4.836163889221439,
+      "mae": 2.976535055585898,
+      "r2": 0.4201507015789705
+    }
+  },
+  "model_path": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/models/gnn_transformer/gnn_transformer.joblib"
+}

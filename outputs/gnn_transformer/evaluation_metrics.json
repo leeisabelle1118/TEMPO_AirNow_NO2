@@ -1,0 +1,66 @@
+{
+  "model_family": "gnn_transformer",
+  "target_column": "airnow_no2",
+  "timestamp_column": "timestamp",
+  "feature_columns": [
+    "tempo_no2",
+    "tempo_no2_lag_1",
+    "tempo_no2_lag_3",
+    "tempo_no2_roll_mean_3",
+    "tempo_no2_roll_std_3",
+    "tempo_no2_delta_prev",
+    "latitude",
+    "longitude",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "season",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "date_windows": {
+    "train": {
+      "start": "2023-07-01",
+      "end": "2024-05-31"
+    },
+    "validation": {
+      "start": "2024-06-01",
+      "end": "2024-06-30"
+    },
+    "test": {
+      "start": "2024-07-01",
+      "end": "2024-09-30"
+    }
+  },
+  "row_counts": {
+    "validation": 61328,
+    "test": 153046
+  },
+  "metrics": {
+    "validation": {
+      "mae": 2.6878897983498162,
+      "rmse": 4.412382421774306,
+      "r2": 0.3673855749947833
+    },
+    "test": {
+      "mae": 2.976535055585898,
+      "rmse": 4.836163889221439,
+      "r2": 0.4201507015789705
+    }
+  },
+  "predictions": {
+    "validation": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/predictions_validation.csv",
+    "test": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/predictions_test.csv"
+  },
+  "diagnostics": {
+    "feature_importance_json": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/feature_importance.json",
+    "feature_importance_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/feature_importance.png",
+    "predictor_importance_table": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/predictor_importance_table.png",
+    "feature_inventory_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/feature_inventory.png",
+    "data_sources_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/data_sources.png",
+    "timeseries_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/3_actual_vs_predicted_timeseries.png",
+    "scatter_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/3_scatter_actual_vs_pred.png",
+    "residuals_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/3_residuals_over_time.png"
+  }
+}
