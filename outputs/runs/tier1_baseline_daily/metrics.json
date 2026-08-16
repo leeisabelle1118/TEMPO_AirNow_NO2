@@ -1,0 +1,30 @@
+{
+  "tier": 1,
+  "tier_name": "baseline",
+  "target": "daily",
+  "predictors": [
+    "tempo_no2"
+  ],
+  "seq_len": 7,
+  "horizon": 1,
+  "num_stations": 197,
+  "best_epoch": 6,
+  "epochs_completed": 21,
+  "train_seconds": 125.79015517234802,
+  "metrics": {
+    "validation": {
+      "rmse": 4.1124121111714835,
+      "mae": 3.0146903692013702,
+      "r2": 0.2047183596689619,
+      "n": 5513
+    },
+    "test": {
+      "rmse": 4.665519371338557,
+      "mae": 3.2030828008336463,
+      "r2": 0.23365097075371588,
+      "n": 14515
+    }
+  },
+  "model_path": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/runs/tier1_baseline_daily/model.pt",
+  "predictions_path": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/runs/tier1_baseline_daily/predictions.parquet"
+}

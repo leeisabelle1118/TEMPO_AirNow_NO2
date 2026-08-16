@@ -1,0 +1,44 @@
+{
+  "tier": 2,
+  "tier_name": "core15",
+  "target": "1h",
+  "predictors": [
+    "tempo_no2",
+    "tempo_no2_lag_1",
+    "tempo_no2_lag_3",
+    "tempo_no2_roll_mean_3",
+    "tempo_no2_roll_std_3",
+    "tempo_no2_delta_prev",
+    "latitude",
+    "longitude",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "season",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "seq_len": 24,
+  "horizon": 1,
+  "num_stations": 197,
+  "best_epoch": 12,
+  "epochs_completed": 27,
+  "train_seconds": 2880.1432881355286,
+  "metrics": {
+    "validation": {
+      "rmse": 4.743724647153296,
+      "mae": 2.9703017851502476,
+      "r2": 0.2943518573424121,
+      "n": 55964
+    },
+    "test": {
+      "rmse": 5.269709362992219,
+      "mae": 3.2297872053385945,
+      "r2": 0.32870924125875434,
+      "n": 143998
+    }
+  },
+  "model_path": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/runs/tier2_core15_1h/model.pt",
+  "predictions_path": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/runs/tier2_core15_1h/predictions.parquet"
+}
