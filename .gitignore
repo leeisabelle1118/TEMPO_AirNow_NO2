@@ -8,5 +8,8 @@ venv/
 # Data and artifacts
 /data/raw/*.csv
 /data/processed/*.csv
-/models/*.joblib
+/models/**/*.joblib
+/models/**/*.pt
 /outputs/*.json
+/logs/
+outputs/**/*.log

@@ -1,0 +1,234 @@
+{
+  "leakage_audit": {
+    "target_col": "airnow_no2",
+    "tier2_predictors": [
+      "tempo_no2",
+      "tempo_no2_lag_1",
+      "tempo_no2_lag_3",
+      "tempo_no2_roll_mean_3",
+      "tempo_no2_roll_std_3",
+      "tempo_no2_delta_prev",
+      "latitude",
+      "longitude",
+      "hour_of_day",
+      "day_of_week",
+      "is_weekend",
+      "month",
+      "season",
+      "doy_sin",
+      "doy_cos"
+    ],
+    "predictors_derived_from_airnow_target": [],
+    "predictors_derived_from_tempo_satellite": [
+      "tempo_no2",
+      "tempo_no2_lag_1",
+      "tempo_no2_lag_3",
+      "tempo_no2_roll_mean_3",
+      "tempo_no2_roll_std_3",
+      "tempo_no2_delta_prev"
+    ],
+    "note": "No AirNow-derived (target-derived) columns appear among the 15 tier-2 predictors. All lag/rolling tempo_no2_* features are computed via features.py:_add_spike_sensitive_features, which shifts by 1 BEFORE rolling (out['tempo_no2_roll_mean_3'] is built on grouped.shift(1)), so same-day/same-timestep target leakage via these columns is not present. This differs from the assumption in the task brief (which suspected ERA5/traffic same-day-window aggregation leakage) -- this repo's daily predictor set contains no ERA5/traffic/AirNow-rolling features at all."
+  },
+  "sample_sizes": {
+    "1h": {
+      "train": {
+        "n_rows": 395894,
+        "n_stations": 191,
+        "n_timestamps": 3056
+      },
+      "validation": {
+        "n_rows": 61328,
+        "n_stations": 188,
+        "n_timestamps": 437
+      },
+      "test": {
+        "n_rows": 153046,
+        "n_stations": 194,
+        "n_timestamps": 1004
+      }
+    },
+    "daily": {
+      "train": {
+        "n_rows": 51348,
+        "n_stations": 191,
+        "n_timestamps": 291
+      },
+      "validation": {
+        "n_rows": 5510,
+        "n_stations": 188,
+        "n_timestamps": 30
+      },
+      "test": {
+        "n_rows": 14701,
+        "n_stations": 194,
+        "n_timestamps": 78
+      }
+    },
+    "train_row_ratio_1h_over_daily": 7.710017916958791
+  },
+  "predictor_distribution_shift_daily": {
+    "tempo_no2": {
+      "train_mean": 5046067776371821.0,
+      "train_std": 5026961954174309.0,
+      "val_mean": 4397068509348134.5,
+      "val_shift_in_train_stds": -0.12910367592592736,
+      "test_mean": 4296425758113172.0,
+      "test_shift_in_train_stds": -0.14912426731938128,
+      "flag_test_gt_1.5std": false
+    },
+    "tempo_no2_lag_1": {
+      "train_mean": 5045650708050590.0,
+      "train_std": 5026836688968952.0,
+      "val_mean": 4457812423516090.0,
+      "val_shift_in_train_stds": -0.11694000042302365,
+      "test_mean": 4301361661857288.5,
+      "test_shift_in_train_stds": -0.14806310454178723,
+      "flag_test_gt_1.5std": false
+    },
+    "tempo_no2_lag_3": {
+      "train_mean": 5046463517850934.0,
+      "train_std": 5028512515521986.0,
+      "val_mean": 4513612936081838.0,
+      "val_shift_in_train_stds": -0.10596584578924595,
+      "test_mean": 4300214073297901.5,
+      "test_shift_in_train_stds": -0.1484036168249584,
+      "flag_test_gt_1.5std": false
+    },
+    "tempo_no2_roll_mean_3": {
+      "train_mean": 5047477009840001.0,
+      "train_std": 4241517108229768.5,
+      "val_mean": 4490358529499604.5,
+      "val_shift_in_train_stds": -0.1313488702566885,
+      "test_mean": 4302420699996892.0,
+      "test_shift_in_train_stds": -0.17565797586846568,
+      "flag_test_gt_1.5std": false
+    },
+    "tempo_no2_roll_std_3": {
+      "train_mean": 2128162654125332.0,
+      "train_std": 2543975227142446.5,
+      "val_mean": 1226102301160894.8,
+      "val_shift_in_train_stds": -0.3545869249590486,
+      "test_mean": 1239492527652038.5,
+      "test_shift_in_train_stds": -0.3493234198948957,
+      "flag_test_gt_1.5std": false
+    },
+    "tempo_no2_delta_prev": {
+      "train_mean": -2069612447453.287,
+      "train_std": 4569490548588046.0,
+      "val_mean": -60743914167955.766,
+      "val_shift_in_train_stds": -0.012840447112563259,
+      "test_mean": -4226677635701.2515,
+      "test_shift_in_train_stds": -0.0004720581354336073,
+      "flag_test_gt_1.5std": false
+    },
+    "latitude": {
+      "train_mean": 40.597008151076444,
+      "train_std": 5.779954086297809,
+      "val_mean": 40.83865649297752,
+      "val_shift_in_train_stds": 0.04180800371302901,
+      "test_mean": 40.83894588713597,
+      "test_shift_in_train_stds": 0.041858072304254736,
+      "flag_test_gt_1.5std": false
+    },
+    "longitude": {
+      "train_mean": -115.71331913567614,
+      "train_std": 6.407257260516441,
+      "val_mean": -115.63467282746967,
+      "val_shift_in_train_stds": 0.012274566949436598,
+      "test_mean": -115.71318973867952,
+      "test_shift_in_train_stds": 2.0195380233026846e-05,
+      "flag_test_gt_1.5std": false
+    },
+    "hour_of_day": {
+      "train_mean": 0.0,
+      "train_std": 0.0,
+      "val_mean": 0.0,
+      "val_shift_in_train_stds": null,
+      "test_mean": 0.0,
+      "test_shift_in_train_stds": null,
+      "flag_test_gt_1.5std": false
+    },
+    "day_of_week": {
+      "train_mean": 2.9980135545688245,
+      "train_std": 1.998830151283588,
+      "val_mean": 3.1629764065335753,
+      "val_shift_in_train_stds": 0.08252969961395502,
+      "test_mean": 2.9981633902455616,
+      "test_shift_in_train_stds": 7.496168528420383e-05,
+      "flag_test_gt_1.5std": false
+    },
+    "is_weekend": {
+      "train_mean": 0.28581444262678196,
+      "train_std": 0.45180584591896816,
+      "val_mean": 0.33212341197822143,
+      "val_shift_in_train_stds": 0.10249749924604788,
+      "test_mean": 0.2814094279300728,
+      "test_shift_in_train_stds": -0.00974979570649296,
+      "flag_test_gt_1.5std": false
+    },
+    "month": {
+      "train_mean": 6.621601620316273,
+      "train_std": 3.7103109539461956,
+      "val_mean": 6.0,
+      "val_shift_in_train_stds": -0.16753356471514952,
+      "test_mean": 7.98925243180736,
+      "test_shift_in_train_stds": 0.3686081378264232,
+      "flag_test_gt_1.5std": false
+    },
+    "season": {
+      "train_mean": 2.447417620939472,
+      "train_std": 1.1944476194933842,
+      "val_mean": 3.0,
+      "val_shift_in_train_stds": 0.4626258783075825,
+      "test_mean": 3.37820556424733,
+      "test_shift_in_train_stds": 0.7792622532101028,
+      "flag_test_gt_1.5std": false
+    },
+    "doy_sin": {
+      "train_mean": -0.0016248315421865365,
+      "train_std": 0.7771133796888042,
+      "val_mean": 0.25445513880711595,
+      "val_shift_in_train_stds": 0.32952716687473577,
+      "test_mean": -0.6286541831538025,
+      "test_shift_in_train_stds": -0.8068698442210717,
+      "flag_test_gt_1.5std": false
+    },
+    "doy_cos": {
+      "train_mean": 0.17277662950137607,
+      "train_std": 0.605193593190838,
+      "val_mean": -0.9556694747152816,
+      "val_shift_in_train_stds": -1.8646035201182651,
+      "test_mean": -0.6231539499331014,
+      "test_shift_in_train_stds": -1.3151668959976806,
+      "flag_test_gt_1.5std": false
+    }
+  },
+  "trivial_baseline": {
+    "predict": "train_mean_no2_for_every_daily_test_row",
+    "train_mean_no2": 6.63616710175937,
+    "test_r2": -0.04777993349422549,
+    "tier2_daily_reported_r2": -0.04814828752728295,
+    "tier2_worse_than_trivial_baseline": true
+  },
+  "root_cause_investigation": {
+    "hypothesis_leakage": "REJECTED -- see leakage_audit above. No AirNow-derived columns in the daily predictor set.",
+    "hypothesis_distribution_shift": "REJECTED as primary cause -- no predictor exceeds the 1.5-train-std threshold on the TEST split. Note doy_cos/doy_sin show a >1.5-train-std shift on the VALIDATION split specifically (doy_cos val_shift=-1.86), because June (the single val month) sits at an unrepresentative point in the yearly cycle relative to the full train window -- this is expected for a one-month chronological val slice and is a mild contributor to val not perfectly proxying test, but not itself the cause of the reported R2=-0.048.",
+    "hypothesis_dead_feature": {
+      "finding": "resample_to_daily() floors timestamps to midnight, so hour_of_day is a constant 0 for every daily row across train/val/test (confirmed: 1 unique value, train_std=0). This is a genuine bug -- the feature carries zero information -- but a controlled experiment (see below) shows it is NOT the cause of the negative R2.",
+      "action_taken": "Removed from the daily predictor set in scripts/train_ablation.py (DAILY_DEAD_FEATURES) as a correctness fix; kept for the 1h target where hour_of_day is meaningful."
+    },
+    "true_root_cause": {
+      "finding": "train_ablation.py set no random seed anywhere (no torch.manual_seed/np.random.seed). The daily target has ~10x fewer distinct time steps than 1h (291 vs 3056 in train) and best_epoch was already very early (epoch 3-8), so daily training sits in a high-variance regime where weight initialization and DataLoader shuffling materially change the outcome. The originally reported R2=-0.048 was a single unseeded run.",
+      "evidence": {
+        "seeded_reruns_dead_feature_removed_seeds_0_1_2": [0.1819, 0.2114, 0.1841],
+        "control_reruns_dead_feature_KEPT_IN_seeds_0_1_2": [0.2027, 0.2255, 0.2122],
+        "conclusion": "Both configurations (with and without the dead hour_of_day column) land in the same ~0.18-0.23 R2 band once a fixed seed is used. Removing the dead feature is a valid cleanup but was NOT the causal fix -- adding seed control (so results are reproducible and can be trusted/compared at all) was."
+      },
+      "rejected_fix": {
+        "attempted": "Increased dropout 0.1->0.3 and added Adam weight_decay=1e-3 for the daily target only (per the original brief's 'regularize harder' suggestion).",
+        "result": "test R2 dropped to 0.1394 (seed=0) vs 0.2027 (seed=0, dropout=0.1, wd=0.0) and the val-test gap widened from 0.119 to 0.168. The model was not actually under-regularized -- daily has enough effective samples (51k train rows, 291 distinct days x 191 stations) that extra dropout/weight-decay just adds noise. This fix was reverted (not applied to the final config)."
+      }
+    },
+    "final_config_daily_tier2": "15->14 predictors (hour_of_day dropped), dropout=0.1 (unchanged from original), weight_decay=0.0 (unchanged), seed=0 fixed. Test R2 ~0.20 (vs Tier 1's 0.234 and 1h Tier 2's 0.329), val-test R2 gap ~0.08-0.12 (vs 1h Tier 2's -0.034). The gap is real but modest -- not the >0.35 collapse implied by the original -0.048 reading, which was a seed artifact."
+  }
+}

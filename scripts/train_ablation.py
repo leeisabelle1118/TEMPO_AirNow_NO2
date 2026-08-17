@@ -58,15 +58,51 @@ TIER2_PREDICTORS = [
     "doy_sin",
     "doy_cos",
 ]
+# core15 + autoregressive target-lag features. A persistence baseline
+# (y_pred = last known airnow_no2 reading) scores R2=0.70 (1h) / 0.68 (daily)
+# on test -- far above Tier 2's 0.33 / 0.20 -- because Tier 1/2 never see the
+# target's own recent history, only TEMPO + calendar. Tier 3 adds that back in,
+# computed the same shift(1)-before-rolling way as the existing tempo_no2_*
+# features so it stays leakage-safe (see _add_airnow_lag_features below).
+TIER3_PREDICTORS = TIER2_PREDICTORS + ["airnow_no2_lag_1", "airnow_no2_roll_mean_3"]
 
-TIER_NAMES = {1: "baseline", 2: "core15"}
+TIER_NAMES = {1: "baseline", 2: "core15", 3: "core15_ar"}
+TIER_PREDICTOR_LISTS = {1: TIER1_PREDICTORS, 2: TIER2_PREDICTORS, 3: TIER3_PREDICTORS}
+
+# resample_to_daily() floors every timestamp to midnight, so hour_of_day is a
+# constant 0 for every daily row (confirmed via outputs/diagnostics/daily_tier2_audit.json)
+# -- it carries no signal for the daily target and is dropped there.
+DAILY_DEAD_FEATURES = {"hour_of_day"}
+
+
+def _add_airnow_lag_features(
+    df: pd.DataFrame,
+    station_col: str = "station_id",
+    timestamp_col: str = "timestamp",
+    target_col: str = "airnow_no2",
+) -> pd.DataFrame:
+    """Add lag_1 / rolling-mean-3 features derived from the target itself.
+
+    Mirrors features.py:_add_spike_sensitive_features' leakage-safe pattern:
+    the rolling mean is computed on the already-shifted (lag_1) series, so
+    both features only ever see strictly-past target readings.
+    """
+    out = df.sort_values([station_col, timestamp_col]).copy()
+    grouped = out.groupby(station_col, sort=False)[target_col]
+    lag_1 = grouped.shift(1)
+    out["airnow_no2_lag_1"] = lag_1
+    out["airnow_no2_roll_mean_3"] = lag_1.groupby(out[station_col], sort=False).rolling(
+        window=3, min_periods=1
+    ).mean().reset_index(level=0, drop=True)
+    return out.sort_values(timestamp_col).reset_index(drop=True)
 
 
 def build_run_config(tier: int, target: str) -> dict:
-    predictors = TIER1_PREDICTORS if tier == 1 else TIER2_PREDICTORS
+    predictors = TIER_PREDICTOR_LISTS[tier]
     if target == "1h":
         return {"predictors": predictors, "freq": "1h", "seq_len": 24, "horizon": 1}
     if target == "daily":
+        predictors = [p for p in predictors if p not in DAILY_DEAD_FEATURES]
         return {"predictors": predictors, "freq": "1D", "seq_len": 7, "horizon": 1}
     raise ValueError(f"Unknown target {target!r}, must be '1h' or 'daily'")
 
@@ -81,10 +117,20 @@ def run_experiment(
     max_epochs: int = 500,
     patience: int = 15,
     lr: float = 1e-3,
+    dropout: float = 0.1,
+    weight_decay: float = 0.0,
+    seed: int = 0,
     device: str = "cuda",
 ) -> dict:
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
     cfg = build_run_config(tier, target)
     run_df = resample_to_daily(df) if target == "daily" else df
+    if tier == 3:
+        run_df = _add_airnow_lag_features(run_df)
 
     panel = build_station_time_panel(
         df=run_df,
@@ -106,8 +152,8 @@ def run_experiment(
     test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False)
 
     in_dim = panel.features.shape[-1]
-    model = build_gnn_mamba_temporal(in_dim, adjacency, hidden_dim=hidden_dim).to(device)
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    model = build_gnn_mamba_temporal(in_dim, adjacency, hidden_dim=hidden_dim, dropout=dropout).to(device)
+    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
     loss_fn = torch.nn.MSELoss()
 
     best_val_rmse = float("inf")
@@ -216,6 +262,8 @@ def run_experiment(
         "num_stations": len(panel.station_ids),
         "best_epoch": best_epoch,
         "epochs_completed": epochs_completed,
+        "dropout": dropout,
+        "weight_decay": weight_decay,
         "train_seconds": elapsed,
         "metrics": {"validation": val_metrics, "test": test_metrics},
         "model_path": str(run_dir / "model.pt"),
@@ -228,10 +276,14 @@ def run_experiment(
 def main() -> None:
     parser = argparse.ArgumentParser(description="3-tier / 2-target ablation for TEMPO->AirNow NO2.")
     parser.add_argument("--dataset-csv", default=str(ROOT / "data/processed/modeling_dataframe.csv"))
-    parser.add_argument("--tiers", type=int, nargs="+", default=[1, 2], choices=[1, 2])
+    parser.add_argument("--tiers", type=int, nargs="+", default=[1, 2], choices=[1, 2, 3])
     parser.add_argument("--targets", nargs="+", default=["1h", "daily"], choices=["1h", "daily"])
     parser.add_argument("--max-epochs", type=int, default=500)
     parser.add_argument("--patience", type=int, default=15)
+    parser.add_argument("--dropout", type=float, default=0.1)
+    parser.add_argument("--weight-decay", type=float, default=0.0)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--fix-applied", default="none", help="Label recorded in results_table.csv for this run (e.g. 'daily_dropout_0.4_wd_1e-3').")
     parser.add_argument("--device", default=None)
     args = parser.parse_args()
 
@@ -246,13 +298,20 @@ def main() -> None:
     out_root = ROOT / "outputs" / "runs"
     results_csv = ROOT / "outputs" / "results" / "results_table.csv"
     results_csv.parent.mkdir(parents=True, exist_ok=True)
-    all_rows = []
+
+    existing_rows = []
+    if results_csv.exists():
+        existing_df = pd.read_csv(results_csv)
+        if "fix_applied" not in existing_df.columns:
+            existing_df["fix_applied"] = "none"
+        existing_rows = existing_df.to_dict("records")
+    all_rows = list(existing_rows)
 
     for tier in args.tiers:
         for target in args.targets:
             name = f"tier{tier}_{TIER_NAMES[tier]}_{target}"
             run_dir = out_root / name
-            print(f"\n{'=' * 70}\n{name}\n{'=' * 70}", flush=True)
+            print(f"\n{'=' * 70}\n{name} (fix_applied={args.fix_applied})\n{'=' * 70}", flush=True)
             result = run_experiment(
                 df,
                 tier,
@@ -260,6 +319,9 @@ def main() -> None:
                 run_dir,
                 max_epochs=args.max_epochs,
                 patience=args.patience,
+                dropout=args.dropout,
+                weight_decay=args.weight_decay,
+                seed=args.seed,
                 device=device,
             )
             row = {
@@ -272,7 +334,8 @@ def main() -> None:
                 "n_test": result["metrics"]["test"]["n"],
                 "train_seconds": round(result["train_seconds"], 1),
                 "best_epoch": result["best_epoch"],
-                "notes": f"{len(result['predictors'])} predictors, horizon={result['horizon']}, seq_len={result['seq_len']}",
+                "notes": f"{len(result['predictors'])} predictors, horizon={result['horizon']}, seq_len={result['seq_len']}, dropout={args.dropout}, weight_decay={args.weight_decay}, seed={args.seed}",
+                "fix_applied": args.fix_applied,
             }
             all_rows.append(row)
             pd.DataFrame(all_rows).to_csv(results_csv, index=False)

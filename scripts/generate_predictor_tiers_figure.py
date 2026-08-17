@@ -104,6 +104,13 @@ def main() -> None:
         "Same architecture (GNN-Mamba Temporal) and hyperparameters across tiers -- only the feature set changes.",
         fontsize=9.5, color="#555555", ha="left", va="top",
     )
+    fig.text(
+        0.5, 0.01,
+        "Daily-target fix: hour_of_day is dropped from Tier 2's 15 predictors for the daily target only (it's a\n"
+        "constant 0 there -- resample_to_daily() floors timestamps to midnight). Training runs are now seeded for\n"
+        "reproducibility. See outputs/diagnostics/daily_tier2_audit.json and outputs/results/results_table.csv.",
+        ha="center", va="bottom", fontsize=8, color="#555555", style="italic",
+    )
 
     out_path = ROOT / "outputs" / "figures" / "predictor_tiers.png"
     out_path.parent.mkdir(parents=True, exist_ok=True)

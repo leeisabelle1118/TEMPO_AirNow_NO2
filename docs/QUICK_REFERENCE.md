@@ -378,7 +378,7 @@ python scripts/test_preprocessing_dataset.py
 
 - **API Docs**: [PREPROCESSING_DATASET_GUIDE.md](PREPROCESSING_DATASET_GUIDE.md)
 - **Full Workflow**: [COMPLETE_WORKFLOW_GUIDE.md](COMPLETE_WORKFLOW_GUIDE.md)
-- **Project Overview**: [README_COMPREHENSIVE.md](README_COMPREHENSIVE.md)
+- **Project Overview**: [../README.md](../README.md)
 
 ---
 

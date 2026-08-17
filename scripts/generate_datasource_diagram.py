@@ -238,7 +238,7 @@ def _loss_history_from_model(model_path: Path) -> tuple[list, list]:
 
 def generate_2_plots(model_family: str) -> list[Path]:
     model_dir   = ROOT / "outputs" / model_family
-    model_path  = ROOT / "models" / f"{model_family}.joblib"
+    model_path  = ROOT / "models" / model_family / f"{model_family}.joblib"
     art_path    = model_dir / "training_artifacts.json"
     val_csv     = model_dir / "predictions_validation.csv"
     test_csv    = model_dir / "predictions_test.csv"

@@ -1,0 +1,46 @@
+{
+  "model_family": "arima",
+  "order": [
+    2,
+    1,
+    1
+  ],
+  "target_column": "airnow_no2",
+  "exog_columns": [
+    "tempo_no2",
+    "hour_of_day",
+    "day_of_week",
+    "is_weekend",
+    "month",
+    "season",
+    "doy_sin",
+    "doy_cos"
+  ],
+  "num_stations_fit": 189,
+  "num_stations_failed": 0,
+  "row_counts": {
+    "validation": 61328,
+    "test": 149927
+  },
+  "metrics": {
+    "validation": {
+      "mae": 1.640802778823308,
+      "rmse": 3.370922126706427,
+      "r2": 0.630775731603906
+    },
+    "test": {
+      "mae": 1.811042068131108,
+      "rmse": 3.9870327193549793,
+      "r2": 0.6117121984883407
+    }
+  },
+  "predictions": {
+    "validation": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/arima/predictions_validation.csv",
+    "test": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/arima/predictions_test.csv"
+  },
+  "diagnostics": {
+    "timeseries_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/arima/actual_vs_predicted_timeseries.png",
+    "scatter_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/arima/scatter_actual_vs_pred.png",
+    "residuals_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/arima/residuals_over_time.png"
+  }
+}

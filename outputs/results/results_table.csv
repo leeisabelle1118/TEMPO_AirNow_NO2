@@ -1,5 +1,13 @@
-tier,tier_name,target,r2,rmse,mae,n_test,train_seconds,best_epoch,notes
-1,baseline,1h,0.2778913919381987,5.465533873929618,3.45078503780606,143998,1469.7,3,"1 predictors, horizon=1, seq_len=24"
-1,baseline,daily,0.23365097075371588,4.665519371338557,3.2030828008336463,14515,125.8,6,"1 predictors, horizon=1, seq_len=7"
-2,core15,1h,0.32870924125875434,5.269709362992219,3.2297872053385945,143998,2880.1,12,"15 predictors, horizon=1, seq_len=24"
-2,core15,daily,-0.04814828752728295,5.456297674510466,3.5287838211092524,14515,133.8,3,"15 predictors, horizon=1, seq_len=7"
+tier,tier_name,target,r2,rmse,mae,n_test,train_seconds,best_epoch,notes,fix_applied
+1,baseline,1h,0.2778913919381987,5.465533873929618,3.45078503780606,143998,1469.7,3,"1 predictors, horizon=1, seq_len=24",none
+1,baseline,daily,0.2336509707537158,4.665519371338557,3.2030828008336463,14515,125.8,6,"1 predictors, horizon=1, seq_len=7",none
+2,core15,1h,0.3287092412587543,5.269709362992219,3.2297872053385945,143998,2880.1,12,"15 predictors, horizon=1, seq_len=24",none
+2,core15,daily,-0.0481482875272829,5.456297674510466,3.5287838211092524,14515,133.8,3,"15 predictors, horizon=1, seq_len=7",none
+2,core15,daily,0.1916576974705436,4.791641798576634,3.1649195399424084,14515,133.0,4,"14 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0",remove_dead_hour_of_day_feature
+2,core15,daily,0.1818637375203432,4.8205824174154,3.358258242552758,14515,162.4,8,"14 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0, seed=0",remove_dead_hour_of_day_feature_seed0
+2,core15,daily,0.2114467106417047,4.732626323581865,3.274811645928813,14515,152.6,7,"14 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0, seed=1",remove_dead_hour_of_day_feature_seed1
+2,core15,daily,0.1840607937752403,4.814105372430434,3.2238537853254536,14515,124.2,3,"14 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0, seed=2",remove_dead_hour_of_day_feature_seed2
+2,core15,daily,0.1394244402747957,4.944031113441646,3.2238956776503094,14515,229.7,18,"14 predictors, horizon=1, seq_len=7, dropout=0.3, weight_decay=0.001, seed=0",daily_dropout_0.3_wd_1e-3_seed0
+1,baseline,daily,0.2199523979989717,4.70703301245886,3.095622337100847,14515,113.8,4,"1 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0, seed=0",final: fixed_seed(0)+removed_dead_hour_of_day_feature; higher_dropout/weight_decay_rejected(hurt_generalization)
+2,core15,daily,0.1964651139629593,4.777371996459619,3.27950760678658,14515,159.0,8,"14 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0, seed=0",final: fixed_seed(0)+removed_dead_hour_of_day_feature; higher_dropout/weight_decay_rejected(hurt_generalization)
+3,core15_ar,daily,0.2418467543560071,4.640504417434955,3.0455427615287034,14515,212.2,14,"16 predictors, horizon=1, seq_len=7, dropout=0.1, weight_decay=0.0, seed=0",add_airnow_autoregressive_lag_features

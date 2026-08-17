@@ -45,7 +45,9 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    model_path = args.model_path or str(ROOT / f"models/{args.model_family}.joblib")
+    model_path = args.model_path or str(
+        ROOT / f"models/{args.model_family}/{args.model_family}.joblib"
+    )
     artifacts_path = args.artifacts_path or str(
         ROOT / f"outputs/{args.model_family}/training_artifacts.json"
     )
