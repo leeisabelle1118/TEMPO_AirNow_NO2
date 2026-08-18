@@ -17,7 +17,19 @@
     "month",
     "season",
     "doy_sin",
-    "doy_cos"
+    "doy_cos",
+    "sp",
+    "u_1000hpa",
+    "v_1000hpa",
+    "t_1000hpa",
+    "d2m",
+    "tcc",
+    "u10",
+    "v10",
+    "t2m",
+    "blh",
+    "road_density",
+    "traffic_aadt"
   ],
   "date_windows": {
     "train": {
@@ -39,28 +51,28 @@
   },
   "metrics": {
     "validation": {
-      "mae": 2.6878897983498162,
-      "rmse": 4.412382421774306,
-      "r2": 0.3673855749947833
+      "mae": 2.0091193182959666,
+      "rmse": 3.31122937600977,
+      "r2": 0.6437364987804076
     },
     "test": {
-      "mae": 2.976535055585898,
-      "rmse": 4.836163889221439,
-      "r2": 0.4201507015789705
+      "mae": 2.303437876418645,
+      "rmse": 3.7685096741121598,
+      "r2": 0.6479110582619811
     }
   },
   "predictions": {
-    "validation": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/predictions_validation.csv",
-    "test": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/predictions_test.csv"
+    "validation": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/predictions_validation.csv",
+    "test": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/predictions_test.csv"
   },
   "diagnostics": {
-    "feature_importance_json": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/feature_importance.json",
-    "feature_importance_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/feature_importance.png",
-    "predictor_importance_table": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/predictor_importance_table.png",
-    "feature_inventory_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/feature_inventory.png",
-    "data_sources_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/data_sources.png",
-    "timeseries_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/3_actual_vs_predicted_timeseries.png",
-    "scatter_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/3_scatter_actual_vs_pred.png",
-    "residuals_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/gnn_transformer/3_residuals_over_time.png"
+    "feature_importance_json": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/feature_importance.json",
+    "feature_importance_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/feature_importance.png",
+    "predictor_importance_table": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/predictor_importance_table.png",
+    "feature_inventory_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/feature_inventory.png",
+    "data_sources_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/data_sources.png",
+    "timeseries_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/3_actual_vs_predicted_timeseries.png",
+    "scatter_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/3_scatter_actual_vs_pred.png",
+    "residuals_plot": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid/27_traffic_gnn_transformer/3_residuals_over_time.png"
   }
 }

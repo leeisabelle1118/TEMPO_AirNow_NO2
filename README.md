@@ -11,7 +11,7 @@ A framework for predicting ground-level NO₂ concentrations from NASA TEMPO sat
 - ✅ Hybrid architectures: GNN-Transformer + GNN-Mamba (sklearn-style) and GNN-Temporal Transformer/Mamba (native PyTorch sequence models)
 - ✅ Per-station ARIMAX baseline (TEMPO + calendar exogenous regressors)
 - ✅ Chronological train/val/test split with strict integrity
-- ✅ 22-predictor schema with unified feature configuration
+- ✅ 27-predictor schema with unified feature configuration (see [Configuration & Feature Schema](#configuration--feature-schema))
 - ✅ End-to-end evaluation with diagnostic plots
 
 ---
@@ -117,7 +117,7 @@ TEMPO_AirNow_NO2/
 │   └── tempo_airnow_no2/
 │       ├── __init__.py
 │       ├── baseline.py                    (legacy baseline)
-│       ├── config.py                      (22-predictor schema)
+│       ├── config.py                      (27-predictor schema)
 │       ├── data_loading.py                (TEMPO/AirNow loaders)
 │       ├── dataset.py                     (PyTorch Dataset)
 │       ├── evaluation.py                  (metrics + plots)
@@ -177,16 +177,7 @@ modeling_dataframe.csv
 └── Temporal features (hour_sin, hour_cos, day_of_week_sin, ...)
 ```
 
-**Output Columns** (22 features in `ACTIVE_PREDICTORS`):
-
-| Category | Features | Count |
-|---|---|---|
-| **Satellite (TEMPO)** | tempo_no2, tempo_local_max, tempo_local_spatial_variance | 3 |
-| **ERA5 Meteorology** | blh, thermal_inversion_proxy, u10, v10, t2m, d2m, sp, tcc | 8 |
-| **Solar** | solar_zenith_angle | 1 |
-| **Geographic** | traffic_proximity_index, distance_to_major_road_km, pop, elev, distance_to_coast_km, wc_built | 6 |
-| **Temporal** | hour_sin, hour_cos, day_of_week_sin, is_weekend | 4 |
-| **Total** | | **22** |
+**Output Columns**: 27 features in `ACTIVE_PREDICTORS` — see [Configuration & Feature Schema](#configuration--feature-schema) below for the full per-feature breakdown (what each one is and how it's computed/merged in).
 
 ---
 
@@ -264,26 +255,76 @@ for batch in dataloaders["train"]:
 
 ## Configuration & Feature Schema
 
-All 22 features defined in [src/tempo_airnow_no2/config.py](src/tempo_airnow_no2/config.py):
-
-```python
-from src.tempo_airnow_no2.config import ACTIVE_PREDICTORS
-
-print(ACTIVE_PREDICTORS)
-# [
-#   'tempo_no2', 'tempo_local_max', 'tempo_local_spatial_variance',
-#   'blh', 'thermal_inversion_proxy', 'u10', 'v10', 't2m', 'd2m', 'sp', 'tcc',
-#   'solar_zenith_angle',
-#   'traffic_proximity_index', 'distance_to_major_road_km', 'pop', 'elev',
-#   'distance_to_coast_km', 'wc_built',
-#   'hour_sin', 'hour_cos', 'day_of_week_sin', 'is_weekend'
-# ]
-```
+All 27 features defined in [src/tempo_airnow_no2/config.py](src/tempo_airnow_no2/config.py). Below is what each one physically represents and exactly how it gets computed and attached to each row — not just the column name.
 
 **Why Unified Configuration?**
 - Ensures train/val/test use identical features
 - Enables reproducible model comparison
 - Simplifies feature engineering updates
+
+### Satellite (TEMPO) — 6 features
+
+| Feature | What it is | How it's added |
+|---|---|---|
+| `tempo_no2` | TEMPO satellite NO₂ tropospheric column | For each AirNow station's lat/lon, find the **nearest TEMPO grid pixel** (nearest-neighbor match, no interpolation) in every scan file, keep only QA-flag==0 pixels with positive values, then match each TEMPO scan to the **nearest-in-time** AirNow reading within a 2-hour tolerance (`merge_asof`). |
+| `tempo_no2_lag_1` | TEMPO value 1 reading before this one | Computed **per-station** (grouped so no cross-station leakage), purely from past values — shift(1) on the aligned `tempo_no2` series. |
+| `tempo_no2_lag_3` | TEMPO value 3 readings before | Same, shift(3). |
+| `tempo_no2_roll_mean_3` | Rolling mean of the last 3 TEMPO readings | Rolling window over past values only (causal, no look-ahead). |
+| `tempo_no2_roll_std_3` | Rolling std-dev of the last 3 readings | Same rolling window, std instead of mean — a local volatility/spike indicator. |
+| `tempo_no2_delta_prev` | Change from the previous reading | Simple first difference, per-station. |
+
+### Calendar / temporal — 7 features
+
+| Feature | What it is | How it's added |
+|---|---|---|
+| `latitude`, `longitude` | The **AirNow station's own** coordinates (not TEMPO's) | Carried straight through from AirNow station metadata after alignment. |
+| `hour_of_day`, `day_of_week`, `month`, `season` | Raw calendar components of the observation timestamp | Pure arithmetic on the timestamp — no external data. |
+| `is_weekend` | Binary Sat/Sun flag | Derived from `day_of_week`. |
+| `doy_sin`, `doy_cos` | Sine/cosine encoding of day-of-year | Cyclical encoding so Dec 31 and Jan 1 are numerically adjacent instead of far apart. |
+
+### MERRA-2 meteorology — 4 features
+
+| Feature | What it is | How it's added | Coverage |
+|---|---|---|---|
+| `sp` | Surface pressure (Pa) | Genuine surface-level field (`PS` variable) in the MERRA-2 `M2I3NPASM` product, read at the nearest grid cell, merged to the nearest 3-hourly reading within 90 min | 0% null — full coverage |
+| `u_1000hpa`, `v_1000hpa`, `t_1000hpa` | Wind (E-W, N-S) and temperature at the **1000 hPa pressure level** | Same product, but this is a **pressure-level proxy**, not a true 10m-wind/2m-temp diagnostic — nearest available level to the surface | ~87% null — many stations sit physically above the 1000 hPa level (it's literally underground there), so it's masked |
+
+### ERA5 meteorology, broad coverage — 2 features
+
+| Feature | What it is | How it's added | Coverage |
+|---|---|---|---|
+| `d2m` | 2m dewpoint temperature (K) | Genuine ERA5 surface diagnostic, nearest grid cell from a western-US-wide hourly file, merged within 30 min | ~22% null |
+| `tcc` | Total cloud cover (0-1 fraction) | Same file/mechanism | ~22% null |
+
+### ERA5 meteorology, California-only — 4 features
+
+| Feature | What it is | How it's added | Coverage |
+|---|---|---|---|
+| `u10`, `v10` | True 10m wind components (m/s) | Genuine ERA5 surface diagnostic (not a pressure-level proxy), nearest grid cell, monthly files | ~58% null |
+| `t2m` | True 2m temperature (K) | Same | ~58% null |
+| `blh` | Boundary layer height (m) | Same | ~58% null |
+
+The source grid only spans California, so stations outside that box get `NaN` outright rather than being snapped to a wrong nearest-edge value — 122 of 197 stations excluded.
+
+### Static infrastructure — 2 features
+
+| Feature | What it is | How it's added | Coverage |
+|---|---|---|---|
+| `road_density` | GRIP4 global road density (m/km²) | **Not time-varying** — one value per station, nearest cell on a global ~9km raster, simple per-station join (no timestamp matching needed) | 0% null — full global coverage |
+| `traffic_aadt` | Caltrans Annual Average Daily Traffic (log1p-scaled) | Also static; busiest nearby highway's traffic volume, rasterized to 1km by the source project | ~58% null — Caltrans is California-only at the source |
+
+**Not predictors**, but present in `modeling_dataframe.csv`: `timestamp`, `station_id`/`site_id` (identity, not fed to the model), and `airnow_no2` (the **target**, ground-truth NO₂ from the station itself).
+
+```python
+from src.tempo_airnow_no2.config import ACTIVE_PREDICTORS
+
+print(ACTIVE_PREDICTORS)
+# ['tempo_no2', 'tempo_no2_lag_1', 'tempo_no2_lag_3', 'tempo_no2_roll_mean_3',
+#  'tempo_no2_roll_std_3', 'tempo_no2_delta_prev', 'latitude', 'longitude',
+#  'hour_of_day', 'day_of_week', 'is_weekend', 'month', 'season', 'doy_sin', 'doy_cos',
+#  'sp', 'u_1000hpa', 'v_1000hpa', 't_1000hpa', 'd2m', 'tcc', 'u10', 'v10', 't2m', 'blh',
+#  'road_density', 'traffic_aadt']
+```
 
 ---
 
@@ -361,7 +402,7 @@ python scripts/train.py \
     "rmse_val": 3.54,
     "r2_val": 0.5926,
     "model_type": "gnn_transformer",
-    "feature_schema": [... 22 features ...],
+    "feature_schema": [... 27 features ...],
     "feature_columns": [... features actually present in data ...],
     "validation_metrics": { "mae": 2.84, "mape": 0.234 },
   }

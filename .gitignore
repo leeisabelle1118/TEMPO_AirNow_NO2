@@ -8,8 +8,12 @@ venv/
 # Data and artifacts
 /data/raw/*.csv
 /data/processed/*.csv
+/data/processed/experiments/
 /models/**/*.joblib
 /models/**/*.pt
 /outputs/*.json
+/outputs/_backups/
+/outputs/ablation_grid/
+/outputs/experiments/
 /logs/
 outputs/**/*.log

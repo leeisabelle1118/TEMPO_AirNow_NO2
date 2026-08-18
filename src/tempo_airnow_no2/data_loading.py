@@ -336,11 +336,29 @@ def build_real_modeling_dataframe(
     include_spike_features: bool = True,
     date_start: str | None = None,
     date_end: str | None = None,
+    meteo_root: str | Path | None = None,
+    era5_d2m_tcc_path: str | Path | None = None,
+    era5_ca_root: str | Path | None = None,
+    grip_asc_path: str | Path | None = None,
+    traffic_aadt_path: str | Path | None = None,
 ) -> pd.DataFrame:
     """Build modeling dataframe from real TEMPO nc4 and AirNow nc files.
 
     Station-first: loads AirNow stations, then extracts TEMPO at those
     lat/lon locations only — keeps memory bounded at ~174 rows per scan.
+
+    If meteo_root is given, also extracts MERRA-2 surface pressure and
+    1000hPa wind/temperature at station locations (see meteo_loading.py)
+    and merges them in on station + nearest timestamp.
+
+    If era5_d2m_tcc_path / era5_ca_root are given, also merges in genuine
+    ERA5 dewpoint + cloud cover (full station coverage) and ERA5
+    wind/temp/boundary-layer-height (California stations only — see
+    era5_loading.py for why) on the same station + nearest timestamp basis.
+
+    If grip_asc_path / traffic_aadt_path are given, also merges in static
+    (non-temporal) road density (global coverage) and Caltrans traffic AADT
+    (California stations only) — see traffic_loading.py.
     """
     print("Loading AirNow ...", flush=True)
     airnow_df = load_airnow_nc_directory(
@@ -376,6 +394,69 @@ def build_real_modeling_dataframe(
     print(f"  {len(aligned):,} aligned rows", flush=True)
 
     aligned = _drop_tempo_artefacts(aligned)
+
+    if meteo_root:
+        from .meteo_loading import extract_merra2_at_stations, merge_meteo
+
+        print("Extracting MERRA-2 meteorology at station locations ...", flush=True)
+        meteo_df = extract_merra2_at_stations(
+            meteo_root, stations, date_start=date_start, date_end=date_end
+        )
+        if meteo_df.empty:
+            raise ValueError(f"No valid MERRA-2 data extracted from: {meteo_root}")
+        print(f"  {len(meteo_df):,} MERRA-2 station-observations", flush=True)
+
+        print("Merging MERRA-2 onto aligned TEMPO/AirNow rows ...", flush=True)
+        aligned = merge_meteo(aligned, meteo_df)
+        for col in ("sp", "u_1000hpa", "v_1000hpa", "t_1000hpa"):
+            null_pct = 100 * aligned[col].isna().mean()
+            print(f"  {col}: {null_pct:.1f}% null after merge", flush=True)
+
+    if era5_d2m_tcc_path:
+        from .era5_loading import extract_era5_broad_at_stations
+        from .meteo_loading import merge_meteo
+
+        print("Extracting ERA5 d2m/tcc (full coverage) at station locations ...", flush=True)
+        era5_broad_df = extract_era5_broad_at_stations(era5_d2m_tcc_path, stations)
+        print(f"  {len(era5_broad_df):,} ERA5 d2m/tcc station-observations", flush=True)
+        aligned = merge_meteo(aligned, era5_broad_df, time_tolerance="30min")
+        for col in ("d2m", "tcc"):
+            null_pct = 100 * aligned[col].isna().mean()
+            print(f"  {col}: {null_pct:.1f}% null after merge", flush=True)
+
+    if era5_ca_root:
+        from .era5_loading import extract_era5_ca_at_stations
+        from .meteo_loading import merge_meteo
+
+        print("Extracting ERA5 u10/v10/t2m/blh (California only) at station locations ...", flush=True)
+        era5_ca_df = extract_era5_ca_at_stations(
+            era5_ca_root, stations, date_start=date_start, date_end=date_end
+        )
+        if not era5_ca_df.empty:
+            print(f"  {len(era5_ca_df):,} ERA5-CA station-observations", flush=True)
+            aligned = merge_meteo(aligned, era5_ca_df, time_tolerance="30min")
+            for col in ("u10", "v10", "t2m", "blh"):
+                null_pct = 100 * aligned[col].isna().mean()
+                print(f"  {col}: {null_pct:.1f}% null after merge", flush=True)
+
+    if grip_asc_path:
+        from .traffic_loading import extract_grip_road_density_at_stations, merge_static_traffic
+
+        print("Extracting GRIP4 road density (global coverage) at station locations ...", flush=True)
+        grip_df = extract_grip_road_density_at_stations(grip_asc_path, stations)
+        aligned = merge_static_traffic(aligned, grip_df)
+        null_pct = 100 * aligned["road_density"].isna().mean()
+        print(f"  road_density: {null_pct:.1f}% null after merge", flush=True)
+
+    if traffic_aadt_path:
+        from .traffic_loading import extract_traffic_aadt_at_stations, merge_static_traffic
+
+        print("Extracting Caltrans traffic AADT (California only) at station locations ...", flush=True)
+        aadt_df = extract_traffic_aadt_at_stations(traffic_aadt_path, stations)
+        if not aadt_df.empty:
+            aligned = merge_static_traffic(aligned, aadt_df)
+            null_pct = 100 * aligned["traffic_aadt"].isna().mean()
+            print(f"  traffic_aadt: {null_pct:.1f}% null after merge", flush=True)
 
     if include_spike_features:
         aligned = engineer_features(

@@ -21,6 +21,18 @@ ACTIVE_PREDICTORS: list[str] = [
     "season",
     "doy_sin",
     "doy_cos",
+    "sp",
+    "u_1000hpa",
+    "v_1000hpa",
+    "t_1000hpa",
+    "d2m",
+    "tcc",
+    "u10",
+    "v10",
+    "t2m",
+    "blh",
+    "road_density",
+    "traffic_aadt",
 ]
 
 

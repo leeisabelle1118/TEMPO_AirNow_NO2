@@ -1,62 +1,110 @@
 [
   {
-    "feature": "hour_of_day",
-    "importance_delta_rmse": 0.4815182311468762
+    "feature": "road_density",
+    "importance_delta_rmse": 3.029795771690819
   },
   {
     "feature": "latitude",
-    "importance_delta_rmse": 0.4785225582067872
+    "importance_delta_rmse": 2.49296172849537
   },
   {
-    "feature": "tempo_no2",
-    "importance_delta_rmse": 0.30049104633735746
+    "feature": "sp",
+    "importance_delta_rmse": 1.6816900519565912
   },
   {
     "feature": "longitude",
-    "importance_delta_rmse": 0.24320996708095882
+    "importance_delta_rmse": 1.3178701075274097
   },
   {
-    "feature": "tempo_no2_roll_mean_3",
-    "importance_delta_rmse": 0.23716564631699857
+    "feature": "traffic_aadt",
+    "importance_delta_rmse": 1.2422189210242354
+  },
+  {
+    "feature": "hour_of_day",
+    "importance_delta_rmse": 0.8060756624606084
+  },
+  {
+    "feature": "t2m",
+    "importance_delta_rmse": 0.5115473576251185
+  },
+  {
+    "feature": "tempo_no2",
+    "importance_delta_rmse": 0.4154038096572631
+  },
+  {
+    "feature": "blh",
+    "importance_delta_rmse": 0.4086366178827741
+  },
+  {
+    "feature": "u10",
+    "importance_delta_rmse": 0.1810161657097485
   },
   {
     "feature": "tempo_no2_lag_1",
-    "importance_delta_rmse": 0.1693409239118223
+    "importance_delta_rmse": 0.1800681492965414
+  },
+  {
+    "feature": "tempo_no2_roll_mean_3",
+    "importance_delta_rmse": 0.158484338490819
+  },
+  {
+    "feature": "v10",
+    "importance_delta_rmse": 0.14648233114973222
   },
   {
     "feature": "is_weekend",
-    "importance_delta_rmse": 0.05243281763161658
+    "importance_delta_rmse": 0.13193089294098953
   },
   {
-    "feature": "tempo_no2_lag_3",
-    "importance_delta_rmse": 0.018920105459466006
+    "feature": "d2m",
+    "importance_delta_rmse": 0.12879341922274073
+  },
+  {
+    "feature": "tcc",
+    "importance_delta_rmse": 0.07201128133229728
   },
   {
     "feature": "day_of_week",
-    "importance_delta_rmse": 0.017006682195446564
+    "importance_delta_rmse": 0.05174371162803455
   },
   {
-    "feature": "tempo_no2_roll_std_3",
-    "importance_delta_rmse": 0.01650531867658689
+    "feature": "v_1000hpa",
+    "importance_delta_rmse": 0.04721679725633594
   },
   {
     "feature": "tempo_no2_delta_prev",
-    "importance_delta_rmse": 0.011826660043672988
+    "importance_delta_rmse": 0.038740467755972396
+  },
+  {
+    "feature": "u_1000hpa",
+    "importance_delta_rmse": 0.038635198179187924
+  },
+  {
+    "feature": "tempo_no2_roll_std_3",
+    "importance_delta_rmse": 0.02057436479840886
+  },
+  {
+    "feature": "t_1000hpa",
+    "importance_delta_rmse": 0.02044029943914909
+  },
+  {
+    "feature": "tempo_no2_lag_3",
+    "importance_delta_rmse": 0.00829397265328069
   },
   {
     "feature": "doy_sin",
-    "importance_delta_rmse": 0.0045412294308929905
+    "importance_delta_rmse": 0.0055677493420115635
   },
   {
-    "feature": "month",
-    "importance_delta_rmse": 0.0
+    "feature": "doy_cos",
+    "importance_delta_rmse": 0.0006568021755112063
   },
   {
     "feature": "season",
     "importance_delta_rmse": 0.0
   },
   {
-    "feature": "doy_cos",
-    "importance_delta_rmse": -0.0010409984460375554
+    "feature": "month",
+    "importance_delta_rmse": 0.0
   }
 ]

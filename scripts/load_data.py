@@ -39,6 +39,46 @@ def main() -> None:
         action="store_true",
         help="Disable lag/rolling spike-sensitive features",
     )
+    parser.add_argument(
+        "--meteo-root",
+        default=str(ROOT / "data/raw/MERRA2"),
+        help="Path to MERRA-2 daily nc4 directory (surface pressure + 1000hPa wind/temp)",
+    )
+    parser.add_argument(
+        "--no-meteo",
+        action="store_true",
+        help="Disable MERRA-2 meteorology merge",
+    )
+    parser.add_argument(
+        "--era5-d2m-tcc-path",
+        default=str(ROOT / "data/raw/ERA5_d2m_tcc.nc"),
+        help="Path to ERA5 dewpoint+cloud-cover file (full station coverage)",
+    )
+    parser.add_argument(
+        "--era5-ca-root",
+        default=str(ROOT / "data/raw/ERA5_california"),
+        help="Path to ERA5 California-only wind/temp/blh monthly directory",
+    )
+    parser.add_argument(
+        "--no-era5",
+        action="store_true",
+        help="Disable ERA5 merge (both d2m/tcc and California wind/temp/blh)",
+    )
+    parser.add_argument(
+        "--grip-asc-path",
+        default=str(ROOT / "data/raw/GRIP4_road_density.asc"),
+        help="Path to GRIP4 global road density ASCII grid (full station coverage)",
+    )
+    parser.add_argument(
+        "--traffic-aadt-path",
+        default=str(ROOT / "data/raw/Traffic_AADT_california.nc"),
+        help="Path to Caltrans traffic AADT 1km grid (California only)",
+    )
+    parser.add_argument(
+        "--no-traffic",
+        action="store_true",
+        help="Disable road density / traffic AADT merge",
+    )
     # Default date range covers the full strict split window
     parser.add_argument(
         "--date-start",
@@ -60,6 +100,11 @@ def main() -> None:
         include_spike_features=not args.no_spike_features,
         date_start=args.date_start,
         date_end=args.date_end,
+        meteo_root=None if args.no_meteo else args.meteo_root,
+        era5_d2m_tcc_path=None if args.no_era5 else args.era5_d2m_tcc_path,
+        era5_ca_root=None if args.no_era5 else args.era5_ca_root,
+        grip_asc_path=None if args.no_traffic else args.grip_asc_path,
+        traffic_aadt_path=None if args.no_traffic else args.traffic_aadt_path,
     )
 
     ts = modeling_df["timestamp"].agg(["min", "max"])

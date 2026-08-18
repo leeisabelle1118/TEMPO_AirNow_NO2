@@ -1,0 +1,1 @@
+/mnt/data3/veasl001/TEMPO_Replication/data/raw/era5_d2m_tcc_west.nc
