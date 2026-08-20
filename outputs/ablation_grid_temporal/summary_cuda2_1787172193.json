@@ -1,0 +1,18 @@
+[
+  {
+    "tier": "15_baseline",
+    "n_features": 15,
+    "family": "gnn_mamba_temporal",
+    "device": "cuda:2",
+    "seed": 0,
+    "mamba_backend": "real_mamba_ssm",
+    "best_epoch": 8,
+    "epochs_completed": 48,
+    "val_r2": 0.3120539278965625,
+    "test_r2": 0.3642414956657698,
+    "val_rmse": 4.687562942504883,
+    "test_rmse": 5.126755237579346,
+    "elapsed_seconds": 4927.863220453262,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/15_baseline_gnn_mamba_temporal_seed0"
+  }
+]

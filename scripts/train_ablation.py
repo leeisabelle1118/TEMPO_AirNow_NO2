@@ -139,6 +139,8 @@ def run_experiment(
         station_col="station_id",
         timestamp_col="timestamp",
         freq=cfg["freq"],
+        train_start=STRICT_SPLIT_WINDOWS["train"][0],
+        train_end=STRICT_SPLIT_WINDOWS["train"][1],
     )
     panel, feature_scaler = standardize_panel_features(panel, *STRICT_SPLIT_WINDOWS["train"])
     adjacency = torch.from_numpy(build_knn_adjacency(panel.station_coords, k=5)).to(device)

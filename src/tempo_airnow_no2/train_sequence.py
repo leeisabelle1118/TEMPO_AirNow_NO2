@@ -24,6 +24,7 @@ from torch.utils.data import DataLoader
 
 from .graph_utils import build_knn_adjacency
 from .models.gnn_temporal import build_gnn_mamba_temporal, build_gnn_transformer_temporal
+from .models.temporal_heads import HAS_MAMBA_SSM
 from .panel_data import build_station_time_panel, standardize_panel_features
 from .sequence_dataset import StationWindowDataset
 from .splits import STRICT_SPLIT_WINDOWS
@@ -57,6 +58,8 @@ def train_gnn_sequence_model(
     max_epochs: int = 500,
     patience: int = 15,
     lr: float = 1e-3,
+    weight_decay: float = 1e-4,
+    seed: int = 0,
     device: str | None = None,
 ) -> dict:
     if model_family not in SUPPORTED_SEQUENCE_MODEL_FAMILIES:
@@ -72,6 +75,7 @@ def train_gnn_sequence_model(
         )
 
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(seed)
 
     panel = build_station_time_panel(
         df=df,
@@ -79,6 +83,8 @@ def train_gnn_sequence_model(
         target_col=target_col,
         station_col=station_col,
         timestamp_col=timestamp_col,
+        train_start=TRAIN_WINDOW[0],
+        train_end=TRAIN_WINDOW[1],
     )
     panel, feature_scaler = standardize_panel_features(panel, *TRAIN_WINDOW)
     adjacency = torch.from_numpy(build_knn_adjacency(panel.station_coords, k=5)).to(device)
@@ -99,7 +105,23 @@ def train_gnn_sequence_model(
     )
     model = builder(in_dim, adjacency, hidden_dim=hidden_dim).to(device)
 
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr)
+    # SSM state params (A_log/B/C/D) are excluded from weight decay, matching
+    # common practice for state-space models — decaying them pulls the
+    # selective-scan dynamics toward zero rather than just regularizing
+    # feature weights.
+    no_decay_names = {"A_log", "B", "C", "D"}
+    decay_params, no_decay_params = [], []
+    for name, param in model.named_parameters():
+        if not param.requires_grad:
+            continue
+        (no_decay_params if name.rsplit(".", 1)[-1] in no_decay_names else decay_params).append(param)
+    optimizer = torch.optim.Adam(
+        [
+            {"params": decay_params, "weight_decay": weight_decay},
+            {"params": no_decay_params, "weight_decay": 0.0},
+        ],
+        lr=lr,
+    )
     loss_fn = torch.nn.MSELoss()
 
     best_val_rmse = float("inf")
@@ -178,6 +200,9 @@ def train_gnn_sequence_model(
 
     artifacts = {
         "model_family": model_family,
+        "mamba_backend": "real_mamba_ssm" if HAS_MAMBA_SSM else "pytorch_fallback",
+        "seed": seed,
+        "weight_decay": weight_decay,
         "seq_len": seq_len,
         "hidden_dim": hidden_dim,
         "num_features": in_dim,

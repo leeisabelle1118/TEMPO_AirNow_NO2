@@ -1,0 +1,30 @@
+[
+  {
+    "tier": "15_baseline",
+    "n_features": 15,
+    "family": "gnn_mamba_temporal",
+    "device": "cuda:1",
+    "best_epoch": 1,
+    "epochs_completed": 16,
+    "val_r2": 0.31142022922825296,
+    "test_r2": 0.34701607584477023,
+    "val_rmse": 4.689721584320068,
+    "test_rmse": 5.195743560791016,
+    "elapsed_seconds": 3545.391937017441,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/15_baseline_gnn_mamba_temporal"
+  },
+  {
+    "tier": "19_merra2",
+    "n_features": 19,
+    "family": "gnn_mamba_temporal",
+    "device": "cuda:1",
+    "best_epoch": 2,
+    "epochs_completed": 17,
+    "val_r2": 0.34734227058289646,
+    "test_r2": 0.3620641240044309,
+    "val_rmse": 4.565755367279053,
+    "test_rmse": 5.135526657104492,
+    "elapsed_seconds": 3867.8241169452667,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/19_merra2_gnn_mamba_temporal"
+  }
+]

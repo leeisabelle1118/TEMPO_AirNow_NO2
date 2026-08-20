@@ -1,0 +1,30 @@
+[
+  {
+    "tier": "25_era5",
+    "n_features": 25,
+    "family": "gnn_mamba_temporal",
+    "device": "cuda:2",
+    "best_epoch": 3,
+    "epochs_completed": 18,
+    "val_r2": 0.37323991244047006,
+    "test_r2": 0.3936745434063582,
+    "val_rmse": 4.474253177642822,
+    "test_rmse": 5.006674766540527,
+    "elapsed_seconds": 4184.081097364426,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/25_era5_gnn_mamba_temporal"
+  },
+  {
+    "tier": "27_traffic",
+    "n_features": 27,
+    "family": "gnn_mamba_temporal",
+    "device": "cuda:2",
+    "best_epoch": 11,
+    "epochs_completed": 26,
+    "val_r2": 0.40582971999191997,
+    "test_r2": 0.45281007840551546,
+    "val_rmse": 4.3563761711120605,
+    "test_rmse": 4.756259441375732,
+    "elapsed_seconds": 5964.719172000885,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/27_traffic_gnn_mamba_temporal"
+  }
+]

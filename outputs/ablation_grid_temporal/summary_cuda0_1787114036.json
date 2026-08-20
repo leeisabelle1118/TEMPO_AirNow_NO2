@@ -1,0 +1,44 @@
+[
+  {
+    "tier": "15_baseline",
+    "n_features": 15,
+    "family": "gnn_transformer_temporal",
+    "device": "cuda:0",
+    "best_epoch": 12,
+    "epochs_completed": 27,
+    "val_r2": 0.3321179748277543,
+    "test_r2": 0.3499866224097331,
+    "val_rmse": 4.61870002746582,
+    "test_rmse": 5.1839118003845215,
+    "elapsed_seconds": 5846.707528352737,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/15_baseline_gnn_transformer_temporal"
+  },
+  {
+    "tier": "19_merra2",
+    "n_features": 19,
+    "family": "gnn_transformer_temporal",
+    "device": "cuda:0",
+    "best_epoch": 7,
+    "epochs_completed": 22,
+    "val_r2": 0.34518063069944105,
+    "test_r2": 0.38282837579442286,
+    "val_rmse": 4.573310375213623,
+    "test_rmse": 5.0512566566467285,
+    "elapsed_seconds": 5041.820295095444,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/19_merra2_gnn_transformer_temporal"
+  },
+  {
+    "tier": "27_traffic",
+    "n_features": 27,
+    "family": "gnn_transformer_temporal",
+    "device": "cuda:0",
+    "best_epoch": 21,
+    "epochs_completed": 36,
+    "val_r2": 0.4755396510712445,
+    "test_r2": 0.5108515371056768,
+    "val_rmse": 4.092853546142578,
+    "test_rmse": 4.496937274932861,
+    "elapsed_seconds": 8142.823623180389,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/27_traffic_gnn_transformer_temporal"
+  }
+]

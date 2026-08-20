@@ -322,7 +322,8 @@ def taylor_diagram(y_true, preds_dict, colors=None, markers=None, title=None):
 # ---------------------------------------------------------------------
 def continuous_timeseries(df, station_id, time_col="timestamp",
                            true_col="y_true", pred_col="y_pred",
-                           station_col="station_id", units="ppb", gap_hours=2):
+                           station_col="station_id", units="ppb", gap_hours=2,
+                           smooth_window=6):
     """
     df: long-format frame with one row per station-hour.
     Sorts on the real timestamps (no reindex to a clock-aligned hourly grid --
@@ -330,13 +331,24 @@ def continuous_timeseries(df, station_id, time_col="timestamp",
     reindex would silently drop nearly every point). Gaps in TEMPO passes /
     AirNow reporting longer than gap_hours get an explicit NaN break inserted
     so they render as a visual break rather than a straight line across.
+
+    smooth_window: centered rolling-mean window (in hours) applied within each
+    contiguous segment before plotting, purely to de-jag the line for
+    readability -- computed separately per segment so it never smooths across
+    a real coverage gap.
     """
     sub = df[df[station_col] == station_id].copy()
     sub[time_col] = pd.to_datetime(sub[time_col])
     sub = sub.sort_values(time_col).reset_index(drop=True)
-    sub["residual"] = sub[pred_col] - sub[true_col]
 
     gaps = sub[time_col].diff() > pd.Timedelta(hours=gap_hours)
+    segment = gaps.cumsum()
+    if smooth_window and smooth_window > 1:
+        for col in (true_col, pred_col):
+            sub[col] = sub.groupby(segment)[col].transform(
+                lambda s: s.rolling(smooth_window, center=True, min_periods=1).mean())
+    sub["residual"] = sub[pred_col] - sub[true_col]
+
     if gaps.any():
         breaks = pd.DataFrame({
             time_col: sub.loc[gaps, time_col] - pd.Timedelta(minutes=1),
@@ -774,10 +786,10 @@ def main():
         "GNN-Transformer": transformer["y_pred"], "GNN-Mamba": mamba["y_pred"],
     }).savefig(out_dir / "1e_taylor_diagram.png", bbox_inches="tight")
 
-    # 2. Continuous timeseries for the best-covered real station, real
+    # 2. Continuous timeseries for a well-covered LA station, real
     #    gnn_mamba predictions (gap-tolerant -- see continuous_timeseries docstring)
-    best_station = mamba["station_id"].value_counts().idxmax()
-    continuous_timeseries(mamba, best_station).savefig(out_dir / "2_continuous_timeseries.png")
+    la_station = "Los Angeles - N. Main Street"
+    continuous_timeseries(mamba, la_station).savefig(out_dir / "2_continuous_timeseries.png")
 
     # 3. Diurnal cycle for one real day with full 24h coverage (2024-07-05):
     #    raw AirNow ground truth (all 24 hours, unfiltered by TEMPO

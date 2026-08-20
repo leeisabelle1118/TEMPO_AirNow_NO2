@@ -19,16 +19,26 @@ class GCNLayer(nn.Module):
     """One graph-convolution step: linear transform + normalized-adjacency
     aggregation, applied independently at every timestep and batch element
     via einsum broadcasting over the leading (batch, time) dims.
+
+    `adj` already carries a normalized self-loop (build_knn_adjacency adds
+    the identity before D^-1/2 A D^-1/2 normalization), but that ties the
+    self contribution to the same weight matrix as the neighbor aggregation
+    and to the same normalization factor as every other edge. `self_linear`
+    gives the station's own features an independent, unnormalized path so
+    the model can learn "trust my own reading" and "trust my neighbors"
+    with separate weights, rather than sharing one W across both.
     """
 
     def __init__(self, in_dim: int, out_dim: int):
         super().__init__()
         self.linear = nn.Linear(in_dim, out_dim)
+        self.self_linear = nn.Linear(in_dim, out_dim)
 
     def forward(self, x: torch.Tensor, adj: torch.Tensor) -> torch.Tensor:
         # x: (..., N, in_dim), adj: (N, N) -> (..., N, out_dim)
         support = self.linear(x)
-        return torch.einsum("ij,...jd->...id", adj, support)
+        neighbor_agg = torch.einsum("ij,...jd->...id", adj, support)
+        return neighbor_agg + self.self_linear(x)
 
 
 class GraphEncoder(nn.Module):

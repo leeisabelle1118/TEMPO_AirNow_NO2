@@ -4,35 +4,39 @@
 Source run: tier2_core15_1h (full 15-predictor set, genuine 1-hour-ahead
 forecast) -- the most complete model among the ones actually trained.
 
-Both GIFs are station-location scatter maps (lon/lat), Predicted | Actual
-side by side, sharing one fixed color scale so frames are comparable. Missing
-station coverage in a given frame is left absent (not interpolated), per the
-project's existing convention of keeping data gaps explicit.
+Both GIFs are station-location scatter maps on a Cartopy basemap (coastline,
+state/country borders), Predicted | Actual side by side, sharing one fixed
+color scale so frames are comparable. Missing station coverage in a given
+frame is left absent (not interpolated), per the project's existing
+convention of keeping data gaps explicit.
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
+import cartopy.crs as ccrs
 import imageio.v2 as imageio
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from tempo_plots import _add_basemap  # noqa: E402
+
 SOURCE_RUN = "tier2_core15_1h"
 CMAP = "viridis"
 
 
 def _frame_scatter(ax, sub: pd.DataFrame, col: str, title: str, vmin: float, vmax: float, extent: tuple):
-    ax.set_xlim(extent[0], extent[1])
-    ax.set_ylim(extent[2], extent[3])
+    _add_basemap(ax, extent, highways=False)
     sc = ax.scatter(
         sub["longitude"], sub["latitude"], c=sub[col], cmap=CMAP,
         vmin=vmin, vmax=vmax, s=45, edgecolors="black", linewidths=0.3,
+        transform=ccrs.PlateCarree(), zorder=4,
     )
     ax.set_title(title, fontsize=11)
-    ax.set_xlabel("Longitude")
-    ax.set_ylabel("Latitude")
     return sc
 
 
@@ -56,7 +60,7 @@ def build_test_period_gif(df: pd.DataFrame, out_path: Path, sample_hour: int = 1
         sub = daily[daily["timestamp"].dt.date == date]
         if sub.empty:
             continue
-        fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+        fig, axes = plt.subplots(1, 2, figsize=(11, 5), subplot_kw={"projection": ccrs.PlateCarree()})
         _frame_scatter(axes[0], sub, "y_pred", "Predicted (1h ahead)", vmin, vmax, extent)
         sc = _frame_scatter(axes[1], sub, "y_true", "Actual AirNow NO2", vmin, vmax, extent)
         fig.suptitle(f"{date}  {sample_hour:02d}:00 UTC  (n={len(sub)} stations)", fontsize=12, fontweight="bold")
@@ -86,11 +90,10 @@ def build_one_day_gif(df: pd.DataFrame, out_path: Path) -> None:
     frames = []
     for hour in range(24):
         sub = day_df[day_df["timestamp"].dt.hour == hour]
-        fig, axes = plt.subplots(1, 2, figsize=(11, 5))
+        fig, axes = plt.subplots(1, 2, figsize=(11, 5), subplot_kw={"projection": ccrs.PlateCarree()})
         if sub.empty:
             for ax, t in zip(axes, ["Predicted (1h ahead)", "Actual AirNow NO2"]):
-                ax.set_xlim(extent[0], extent[1])
-                ax.set_ylim(extent[2], extent[3])
+                _add_basemap(ax, extent, highways=False)
                 ax.set_title(t, fontsize=11)
                 ax.text(0.5, 0.5, "no coverage this hour", ha="center", va="center", transform=ax.transAxes, color="gray")
             sc = None

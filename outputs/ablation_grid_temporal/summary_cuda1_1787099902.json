@@ -1,0 +1,16 @@
+[
+  {
+    "tier": "25_era5",
+    "n_features": 25,
+    "family": "gnn_transformer_temporal",
+    "device": "cuda:1",
+    "best_epoch": 6,
+    "epochs_completed": 21,
+    "val_r2": 0.37729320579902825,
+    "test_r2": 0.4266881205907752,
+    "val_rmse": 4.459762096405029,
+    "test_rmse": 4.86846399307251,
+    "elapsed_seconds": 4886.238921880722,
+    "run_dir": "/mnt/data3/isybelle1118/TEMPO_AirNow_NO2/outputs/ablation_grid_temporal/25_era5_gnn_transformer_temporal"
+  }
+]

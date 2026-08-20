@@ -78,8 +78,12 @@ class _MinimalSelectiveSSMBlock(nn.Module):
         self.in_proj = nn.Linear(d_model, d_model)
         self.delta_proj = nn.Linear(d_model, d_model)
         self.A_log = nn.Parameter(torch.randn(d_model, d_state) * 0.01 - 1.0)
-        self.B = nn.Parameter(torch.randn(d_model, d_state) * 0.01)
-        self.C = nn.Parameter(torch.randn(d_model, d_state) * 0.01)
+        # B/C at 0.1 (not 0.01) so the SSM path contributes a meaningful signal
+        # from step 1 instead of relying on gradients to grow it from near-zero
+        # (with D=1 dominating the residual, a too-small B/C effectively leaves
+        # the SSM branch a no-op for the first several epochs).
+        self.B = nn.Parameter(torch.randn(d_model, d_state) * 0.1)
+        self.C = nn.Parameter(torch.randn(d_model, d_state) * 0.1)
         self.D = nn.Parameter(torch.ones(d_model))
         self.out_proj = nn.Linear(d_model, d_model)
         self.norm = nn.LayerNorm(d_model)

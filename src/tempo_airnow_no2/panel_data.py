@@ -37,6 +37,8 @@ def build_station_time_panel(
     timestamp_col: str,
     freq: str = "1h",
     ffill_limit: int = 6,
+    train_start=None,
+    train_end=None,
 ) -> StationTimePanel:
     """Pivot a flat (row-per-station-per-timestamp) dataframe into a dense panel.
 
@@ -44,6 +46,12 @@ def build_station_time_panel(
     station ids after TEMPO/AirNow alignment), one is derived from rounded
     (latitude, longitude) — matching the same rounding convention used
     elsewhere in the repo (data_loading.align_tempo_airnow).
+
+    `train_start`/`train_end` bound the window used to compute the median
+    fallback for gaps too long to forward-fill. When omitted, the median is
+    computed over the full panel (train+val+test), which leaks val/test
+    values into the imputed train rows — pass the train window to match
+    `standardize_panel_features`'s train-only-stats discipline.
     """
     df = df.copy()
     df[timestamp_col] = pd.to_datetime(df[timestamp_col], utc=True)
@@ -113,7 +121,15 @@ def build_station_time_panel(
         station_df = station_df.ffill(limit=ffill_limit)
         features[:, s, :] = station_df.to_numpy()
 
-    col_median = np.nanmedian(features.reshape(-1, n_feat), axis=0)
+    if train_start is not None and train_end is not None:
+        train_mask_time = (full_index >= pd.Timestamp(train_start, tz="UTC")) & (
+            full_index <= pd.Timestamp(train_end, tz="UTC")
+        )
+        if not train_mask_time.any():
+            raise ValueError(f"No panel timestamps fall inside the train window [{train_start}, {train_end}].")
+        col_median = np.nanmedian(features[train_mask_time].reshape(-1, n_feat), axis=0)
+    else:
+        col_median = np.nanmedian(features.reshape(-1, n_feat), axis=0)
     nan_mask = np.isnan(features)
     features = np.where(nan_mask, col_median[None, None, :], features).astype(np.float32)
 
